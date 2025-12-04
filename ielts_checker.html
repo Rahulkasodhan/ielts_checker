@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Writing Examiner & Feedback</title>
+    <!-- Tailwind CSS CDN for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for a clean, embeddable look */
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background-color: #f7f9fc;
+        }
+        .container {
+            max-width: 900px;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 250px;
+        }
+        .score-card {
+            border: 1px solid #e2e8f0;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            background-color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .band-score {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #0d9488; /* Teal */
+            line-height: 1;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div id="app" class="container mx-auto">
+        <header class="text-center mb-10 p-4 bg-white rounded-lg shadow-lg">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-800">
+                AI IELTS Writing Examiner
+            </h1>
+            <p class="text-gray-600 mt-2">Get instant Band Scores & Detailed Feedback for Task 1 and Task 2.</p>
+            <div class="mt-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg text-sm">
+                ⚠️ **IMPORTANT:** To receive a score, you **MUST** paste the actual IELTS prompt (Task 1 chart/diagram description or Task 2 essay question) into the corresponding "Prompt" box.
+            </div>
+        </header>
+
+        <!-- Main Tabs for Task 1 and Task 2 -->
+        <div class="mb-6">
+            <div class="flex border-b border-gray-300">
+                <button id="tab-task1" class="py-3 px-6 text-sm sm:text-base font-semibold transition-all duration-200" onclick="switchTab('task1')">
+                    Task 1 (Report/Letter)
+                </button>
+                <button id="tab-task2" class="py-3 px-6 text-sm sm:text-base font-semibold transition-all duration-200" onclick="switchTab('task2')">
+                    Task 2 (Essay)
+                </button>
+            </div>
+        </div>
+
+        <!-- Task 1 Content -->
+        <div id="content-task1" class="space-y-6">
+            <div class="score-card">
+                <h2 class="text-2xl font-bold text-gray-700 mb-4">Task 1: Academic Report / General Letter</h2>
+                <label for="task1-prompt" class="block text-sm font-medium text-gray-700 mb-1">
+                    1. Paste the Task 1 Prompt/Question here (e.g., The chart shows...):
+                </label>
+                <textarea id="task1-prompt" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-teal-500 focus:border-teal-500 text-gray-800" placeholder="E.g., The bar chart illustrates the employment rates of men and women in three countries from 1995 to 2005. Summarise the information by selecting and reporting the main features, and make comparisons where relevant."></textarea>
+
+                <label for="task1-response" class="block text-sm font-medium text-gray-700 mb-1 mt-4">
+                    2. Paste your Task 1 Response (Min 150 words):
+                </label>
+                <textarea id="task1-response" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-teal-500 focus:border-teal-500 text-gray-800" placeholder="Start typing your report or letter here..."></textarea>
+                
+                <p id="task1-word-count" class="text-right text-sm text-gray-500 mt-1">Word Count: 0</p>
+
+                <button onclick="getScore('task1')" class="mt-6 w-full px-4 py-3 bg-teal-600 text-white font-semibold rounded-lg shadow-md hover:bg-teal-700 transition duration-300">
+                    Get Task 1 Score & Feedback
+                </button>
+            </div>
+            <div id="task1-result" class="hidden score-card border-2 border-teal-500 p-6">
+                <!-- Results will be injected here -->
+            </div>
+            <div id="task1-error" class="hidden p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg"></div>
+        </div>
+
+        <!-- Task 2 Content -->
+        <div id="content-task2" class="space-y-6 hidden">
+            <div class="score-card">
+                <h2 class="text-2xl font-bold text-gray-700 mb-4">Task 2: Essay</h2>
+                <label for="task2-prompt" class="block text-sm font-medium text-gray-700 mb-1">
+                    1. Paste the Task 2 Essay Prompt/Question here:
+                </label>
+                <textarea id="task2-prompt" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-teal-500 focus:border-teal-500 text-gray-800" placeholder="E.g., Some people believe that technology has made people socially isolated, while others argue it has connected people globally. Discuss both views and give your own opinion."></textarea>
+
+                <label for="task2-response" class="block text-sm font-medium text-gray-700 mb-1 mt-4">
+                    2. Paste your Task 2 Essay (Min 250 words):
+                </label>
+                <textarea id="task2-response" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-teal-500 focus:border-teal-500 text-gray-800" placeholder="Start typing your full essay here (introduction, body, conclusion)..."></textarea>
+                
+                <p id="task2-word-count" class="text-right text-sm text-gray-500 mt-1">Word Count: 0</p>
+
+                <button onclick="getScore('task2')" class="mt-6 w-full px-4 py-3 bg-teal-600 text-white font-semibold rounded-lg shadow-md hover:bg-teal-700 transition duration-300">
+                    Get Task 2 Score & Feedback
+                </button>
+            </div>
+            <div id="task2-result" class="hidden score-card border-2 border-teal-500 p-6">
+                <!-- Results will be injected here -->
+            </div>
+            <div id="task2-error" class="hidden p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg"></div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables for the API call
+        const API_MODEL = "gemini-2.5-flash-preview-09-2025";
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${API_MODEL}:generateContent?key=`;
+        const API_KEY = ""; // Key is provided by the execution environment
+
+        // Function to switch between Task 1 and Task 2 tabs
+        let activeTab = 'task1';
+        function switchTab(task) {
+            activeTab = task;
+
+            document.getElementById('content-task1').classList.toggle('hidden', task !== 'task1');
+            document.getElementById('content-task2').classList.toggle('hidden', task !== 'task2');
+            
+            document.getElementById('tab-task1').classList.toggle('bg-teal-50', task === 'task1');
+            document.getElementById('tab-task1').classList.toggle('text-teal-700', task === 'task1');
+            document.getElementById('tab-task1').classList.toggle('border-teal-500', task === 'task1');
+            document.getElementById('tab-task1').classList.toggle('text-gray-500', task !== 'task1');
+            document.getElementById('tab-task1').classList.toggle('border-transparent', task !== 'task1');
+
+
+            document.getElementById('tab-task2').classList.toggle('bg-teal-50', task === 'task2');
+            document.getElementById('tab-task2').classList.toggle('text-teal-700', task === 'task2');
+            document.getElementById('tab-task2').classList.toggle('border-teal-500', task === 'task2');
+            document.getElementById('tab-task2').classList.toggle('text-gray-500', task !== 'task2');
+            document.getElementById('tab-task2').classList.toggle('border-transparent', task !== 'task2');
+
+        }
+
+        // Initialize word count listeners
+        document.getElementById('task1-response').addEventListener('input', () => updateWordCount('task1'));
+        document.getElementById('task2-response').addEventListener('input', () => updateWordCount('task2'));
+        
+        function updateWordCount(task) {
+            const textarea = document.getElementById(`${task}-response`);
+            const countElement = document.getElementById(`${task}-word-count`);
+            const text = textarea.value.trim();
+            const words = text ? text.split(/\s+/).filter(word => word.length > 0) : [];
+            countElement.textContent = `Word Count: ${words.length}`;
+        }
+        
+        // Initial tab setup
+        window.onload = () => {
+            switchTab('task2');
+            updateWordCount('task1');
+            updateWordCount('task2');
+        };
+
+
+        async function getScore(task) {
+            const prompt = document.getElementById(`${task}-prompt`).value.trim();
+            const responseText = document.getElementById(`${task}-response`).value.trim();
+            const resultDiv = document.getElementById(`${task}-result`);
+            const errorDiv = document.getElementById(`${task}-error`);
+            const button = event.target;
+            const originalButtonText = button.textContent;
+
+            resultDiv.classList.add('hidden');
+            errorDiv.classList.add('hidden');
+            button.textContent = 'Analyzing... Please wait (up to 30s)';
+            button.disabled = true;
+
+            if (!prompt || !responseText) {
+                errorDiv.textContent = 'Please provide both the IELTS Prompt/Question and your Essay/Report.';
+                errorDiv.classList.remove('hidden');
+                button.textContent = originalButtonText;
+                button.disabled = false;
+                return;
+            }
+
+            // Word count check
+            const wordCount = responseText.split(/\s+/).filter(word => word.length > 0).length;
+            const minWords = task === 'task1' ? 150 : 250;
+            if (wordCount < minWords) {
+                errorDiv.textContent = `Your response is too short. ${task === 'task1' ? 'Task 1 requires at least 150 words.' : 'Task 2 requires at least 250 words.'}`;
+                errorDiv.classList.remove('hidden');
+                button.textContent = originalButtonText;
+                button.disabled = false;
+                return;
+            }
+
+
+            const taskType = task === 'task1' ? 'IELTS Academic Writing Task 1 Report or General Training Letter' : 'IELTS Writing Task 2 Essay';
+            const criteriaKey = task === 'task1' ? 'Task Achievement (TA)' : 'Task Response (TR)';
+
+            const systemPrompt = `You are a world-class IELTS Writing examiner. Your task is to grade the user's submission based on the official IELTS Public Band Descriptors (Bands 1-9).
+            1. Evaluate the text against the four criteria: ${criteriaKey}, Coherence and Cohesion (CC), Lexical Resource (LR), and Grammatical Range and Accuracy (GRA).
+            2. Assign a numerical Band Score (1.0 to 9.0) for each criterion, allowing for half scores (e.g., 6.5, 7.5).
+            3. Calculate the overall band score by averaging the four criteria scores, rounding to the nearest half or whole band score (e.g., 6.125 -> 6.0, 6.25 -> 6.5, 6.75 -> 7.0).
+            4. Provide detailed, constructive feedback focused *specifically on areas for improvement* for each of the four criteria to help the student achieve a higher score.
+            5. The user submission is for a ${taskType}. The prompt is: "${prompt}". The response is: "${responseText}".
+            6. Output your entire analysis as a single JSON object conforming to the provided schema.`;
+
+
+            const payload = {
+                contents: [{ parts: [{ text: `IELTS Writing Submission for ${taskType}` }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            "overallBandScore": { "type": "NUMBER", "description": "The final overall band score, rounded to the nearest half or whole band (e.g., 7.5)." },
+                            "taskCriteria": {
+                                "type": "OBJECT",
+                                "properties": {
+                                    "TA_TR": { "type": "NUMBER", "description": "Score for Task Achievement (Task 1) or Task Response (Task 2)." },
+                                    "CC": { "type": "NUMBER", "description": "Score for Coherence and Cohesion." },
+                                    "LR": { "type": "NUMBER", "description": "Score for Lexical Resource." },
+                                    "GRA": { "type": "NUMBER", "description": "Score for Grammatical Range and Accuracy." }
+                                },
+                                "propertyOrdering": ["TA_TR", "CC", "LR", "GRA"]
+                            },
+                            "feedback": { "type": "STRING", "description": "Detailed, constructive feedback for improvement, specifically addressing each of the four criteria (TA/TR, CC, LR, GRA)." }
+                        },
+                        "required": ["overallBandScore", "taskCriteria", "feedback"]
+                    }
+                }
+            };
+
+            let attempts = 0;
+            const maxAttempts = 3;
+            const baseDelay = 1000;
+
+            while (attempts < maxAttempts) {
+                try {
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    
+                    const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!jsonText) throw new Error("API response was missing content.");
+
+                    const parsedResult = JSON.parse(jsonText);
+                    displayResults(parsedResult, task, criteriaKey);
+
+                    button.textContent = originalButtonText;
+                    button.disabled = false;
+                    return;
+
+                } catch (e) {
+                    attempts++;
+                    console.error(`Attempt ${attempts} failed:`, e.message);
+                    if (attempts >= maxAttempts) {
+                        errorDiv.textContent = 'Error: Could not retrieve score. Please try again later or check your network connection.';
+                        errorDiv.classList.remove('hidden');
+                        button.textContent = originalButtonText;
+                        button.disabled = false;
+                        return;
+                    }
+                    // Exponential backoff
+                    const delay = baseDelay * Math.pow(2, attempts - 1);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+
+        function displayResults(data, task, criteriaKey) {
+            const resultDiv = document.getElementById(`${task}-result`);
+            resultDiv.innerHTML = '';
+            
+            const bandText = data.overallBandScore % 1 === 0 ? data.overallBandScore.toFixed(0) : data.overallBandScore.toFixed(1);
+            
+            // Overall Score Header
+            resultDiv.innerHTML += `
+                <h2 class="text-3xl font-bold text-gray-700 mb-4 flex items-center justify-between">
+                    Your Final Band Score: 
+                    <span class="band-score">${bandText}</span>
+                </h2>
+                <hr class="mb-6 border-teal-300">
+            `;
+
+            // Criteria Scores
+            const criteriaMapping = {
+                'TA_TR': criteriaKey,
+                'CC': 'Coherence and Cohesion (CC)',
+                'LR': 'Lexical Resource (LR)',
+                'GRA': 'Grammatical Range and Accuracy (GRA)'
+            };
+
+            let criteriaHtml = '<h3 class="text-xl font-semibold text-gray-700 mb-3">Breakdown by Criterion:</h3>';
+            criteriaHtml += '<ul class="space-y-2 mb-6">';
+            
+            const taskCriteria = data.taskCriteria || {}; // Ensure it exists
+            
+            for (const key in criteriaMapping) {
+                const label = criteriaMapping[key];
+                const score = taskCriteria[key] !== undefined ? taskCriteria[key].toFixed(1) : 'N/A';
+                criteriaHtml += `
+                    <li class="flex justify-between p-2 bg-teal-50 rounded-lg">
+                        <span class="font-medium text-gray-800">${label}</span>
+                        <span class="font-bold text-teal-700">${score}</span>
+                    </li>
+                `;
+            }
+            criteriaHtml += '</ul>';
+            resultDiv.innerHTML += criteriaHtml;
+
+            // Feedback Section
+            const feedbackHtml = `
+                <h3 class="text-xl font-semibold text-gray-700 mb-3 mt-6">Detailed Feedback for Improvement:</h3>
+                <div class="p-4 bg-gray-50 border border-gray-200 rounded-lg text-gray-700 whitespace-pre-wrap">
+                    ${data.feedback}
+                </div>
+            `;
+            resultDiv.innerHTML += feedbackHtml;
+
+            resultDiv.classList.remove('hidden');
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
